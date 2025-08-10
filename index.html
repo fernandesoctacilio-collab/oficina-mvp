@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Oficina de Bairro — PWA</title>
+  <meta name="theme-color" content="#0f1722">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <meta name="description" content="App de oficina mecânica: agendamento, orçamento, acompanhamento, histórico, lembretes e pagamentos.">
+  <style>
+:root{
+  --bg:#0f1722;
+  --card:#121b29;
+  --ink:#e7f5f2;
+  --muted:#a8c7c0;
+  --accent:#00d2aa;
+  --accent-2:#14b8a6;
+  --danger:#ef4444;
+  --ok:#22c55e;
+  --warn:#fbbf24;
+  --shadow: 0 10px 25px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height:1.5;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:rgba(15,23,34,.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.container{max-width:1200px;margin:0 auto;padding:0 16px}
+
+nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+}
+
+nav .logo{display:flex; align-items:center; gap:12px}
+nav .logo img{height:36px; width:auto}
+
+nav .links{
+  display:flex; flex-wrap:wrap; gap:10px;
+}
+
+nav .links button{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--ink);
+  padding:10px 14px;
+  border-radius:12px;
+  cursor:pointer;
+}
+nav .links button.active, nav .links button:hover{
+  border-color: var(--accent);
+  color: white;
+}
+
+.hero{
+  background: url('../img/hero.png') center/cover no-repeat;
+  aspect-ratio: 16/9;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.hero .overlay{
+  background: linear-gradient(180deg, rgba(15,23,34,.7), rgba(15,23,34,.2));
+  height:100%;
+  display:flex;
+  align-items:center;
+}
+.hero .content{
+  padding: 30px 0;
+}
+.hero h1{font-size: clamp(28px, 4vw, 48px); margin: 0 0 10px 0;}
+.hero p{max-width:700px; color: var(--muted); margin: 0 0 20px 0}
+.hero .actions{display:flex; flex-wrap:wrap; gap:12px}
+.btn{
+  background: var(--accent);
+  color:#052d27;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: var(--shadow);
+}
+.btn.secondary{
+  background: transparent;
+  color: var(--ink);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:none;
+}
+.btn.warn{ background: var(--warn); color:#111827 }
+.btn.danger{ background: var(--danger); color:white }
+.btn.ok{ background: var(--ok); color:#052d27 }
+
+main{padding: 20px 0 60px 0}
+.section{
+  display:none;
+}
+.section.active{ display:block }
+.card{
+  background: var(--card);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;
+  padding:16px;
+  box-shadow: var(--shadow);
+}
+
+.grid{ display:grid; gap:16px }
+.grid.cols-2{ grid-template-columns: repeat(auto-fit,minmax(260px,1fr)) }
+.grid.cols-3{ grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
+.grid.cols-4{ grid-template-columns: repeat(auto-fit,minmax(180px,1fr)) }
+
+label{ display:block; margin: 10px 0 6px 0; color:#cfe9e3 }
+input, select, textarea{
+  width:100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border:1px solid rgba(255,255,255,.12);
+  background: #0b1420;
+  color:var(--ink);
+}
+textarea{ min-height: 100px; resize: vertical; }
+
+.table{ width:100%; border-collapse: collapse; }
+.table th,.table td{ border-bottom:1px solid rgba(255,255,255,.08); padding:10px; text-align:left }
+.table th{ color:#9bdccc; font-weight:700 }
+
+.badge{ padding:4px 8px; border-radius:10px; font-size:12px; color:#052d27; font-weight:800 }
+.badge.pending{ background:#fcd34d }
+.badge.running{ background:#60a5fa }
+.badge.waiting{ background:#f87171 }
+.badge.done{ background:#34d399 }
+
+footer{ color: #7fb9ad; border-top:1px solid rgba(255,255,255,.06); padding: 18px 0; }
+
+.install-banner{ display:none; position:fixed; bottom:12px; left:12px; right:12px; background:var(--card); border:1px solid rgba(255,255,255,.12); padding:12px; border-radius:12px; z-index:60 }
+.install-banner.show{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+
+.preview-media{ display:flex; gap:10px; flex-wrap:wrap }
+.preview-media img, .preview-media video{ max-height:120px; border-radius:10px; border:1px solid rgba(255,255,255,.08) }
+
+/* Print styles for PDF export */
+@media print{
+  header, .hero, .install-banner, .no-print{ display:none !important }
+  body{ background:#fff; color:#000 }
+  .card{ border:none; box-shadow:none }
+  a{ color:#000 }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="logo" aria-label="Logo">
+          <img src="./assets/img/logo128.png" alt="Logo">
+          <strong>Oficina de Bairro</strong>
+        </div>
+        <div class="links">
+          <button data-view="home" onclick="show('home')" class="active">Início</button>
+          <button data-view="agendar" onclick="show('agendar')">Agendar</button>
+          <button data-view="orcamento" onclick="show('orcamento')">Orçamento</button>
+          <button data-view="acompanhar" onclick="show('acompanhar')">Acompanhar</button>
+          <button data-view="historico" onclick="show('historico')">Histórico</button>
+          <button data-view="lembretes" onclick="show('lembretes')">Lembretes</button>
+          <button data-view="ofertas" onclick="show('ofertas')">Ofertas</button>
+          <button data-view="pagamentos" onclick="show('pagamentos')">Pagamentos</button>
+          <button data-view="conta" onclick="show('conta')">Minha Conta</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="overlay">
+      <div class="container">
+        <div class="content">
+          <svg width="160" height="44" viewBox="0 0 512 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Oficina de Bairro">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00d2aa"/>
+      <stop offset="100%" stop-color="#57f0d0"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <circle cx="70" cy="70" r="55" fill="#0c121c" stroke="url(#g)" stroke-width="10"/>
+    <g transform="translate(70,70)">
+      <g transform="rotate(22) translate(-70,-70)">
+        <rect x="48" y="10" rx="8" ry="8" width="44" height="30" fill="url(#g)"/>
+        <rect x="48" y="100" rx="8" ry="8" width="44" height="30" fill="url(#g)"/>
+        <rect x="10" y="48" rx="8" ry="8" width="30" height="44" fill="url(#g)"/>
+        <rect x="102" y="48" rx="8" ry="8" width="30" height="44" fill="url(#g)"/>
+      </g>
+      <circle cx="0" cy="0" r="28" fill="none" stroke="url(#g)" stroke-width="12"/>
+    </g>
+    <g transform="translate(150,24)">
+      <text x="0" y="40" fill="white" font-size="38" font-weight="800" font-family="Inter, Arial, sans-serif">Oficina de Bairro</text>
+      <text x="0" y="78" fill="#9bdccc" font-size="20" font-weight="600" font-family="Inter, Arial, sans-serif">Manutenção inteligente no seu tempo</text>
+    </g>
+  </g>
+</svg>
+          <h1>Seu carro em dia, sem dor de cabeça.</h1>
+          <p>Agende, acompanhe e pague seus serviços com poucos toques. App leve, instalável e feito para celular (16:9).</p>
+          <div class="actions">
+            <button id="ctaAgendar" class="btn">Agendar agora</button>
+            <button id="ctaOrcamento" class="btn secondary">Pedir orçamento</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- AGENDAR -->
+    <section id="agendar" class="section card active" aria-labelledby="agendarTitle">
+      <h2 id="agendarTitle">Agendamento de Serviços</h2>
+      <div class="grid cols-3">
+        <div>
+          <label>Serviço</label>
+          <select id="agService" required></select>
+        </div>
+        <div>
+          <label>Data</label>
+          <input id="agDate" type="date" required>
+        </div>
+        <div>
+          <label>Horário</label>
+          <select id="agTime" required></select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="agConfirm" class="btn">Confirmar agendamento</button>
+      </div>
+      <p style="color:#a8c7c0; margin-top:8px">Você receberá um lembrete no dia anterior (simulado via notificação).</p>
+    </section>
+
+    <!-- ORÇAMENTO -->
+    <section id="orcamento" class="section card" aria-labelledby="orcamentoTitle">
+      <h2 id="orcamentoTitle">Orçamento Online</h2>
+      <form id="formOrcamento">
+        <div class="grid cols-3">
+          <div><label>Nome</label><input name="nome" required placeholder="Nome completo"></div>
+          <div><label>Telefone</label><input name="telefone" required placeholder="(xx) xxxxx-xxxx"></div>
+          <div><label>E-mail</label><input name="email" type="email" placeholder="email@exemplo.com"></div>
+          <div><label>Modelo</label><input name="modelo" required placeholder="Ex.: Onix 1.0 2020"></div>
+          <div><label>Placa</label><input name="placa" required placeholder="Ex.: ABC1D23"></div>
+          <div><label>Quilometragem</label><input name="km" required placeholder="Ex.: 52.300"></div>
+        </div>
+        <label>Descreva o problema</label>
+        <textarea name="descricao" placeholder="Ex.: barulho ao frear, luz acesa no painel..."></textarea>
+        <label>Mídia (fotos e vídeos)</label>
+        <input id="orcMedia" type="file" accept="image/*,video/*" multiple>
+        <div id="orcPreview" class="preview-media"></div>
+        <div style="margin-top:12px">
+          <button class="btn">Enviar orçamento</button>
+        </div>
+      </form>
+      <h3 style="margin-top:20px">Meus Orçamentos</h3>
+      <div id="estimatesList" class="grid cols-2"></div>
+    </section>
+
+    <!-- ACOMPANHAR -->
+    <section id="acompanhar" class="section card" aria-labelledby="acompanharTitle">
+      <h2 id="acompanharTitle">Acompanhar Serviço</h2>
+      <div class="card" style="background:url('./assets/img/services.png') center/cover no-repeat; margin-bottom:12px">
+        <div style="backdrop-filter: blur(2px); background:rgba(0,0,0,.35); padding:12px; border-radius:12px">
+          Veja o status das Ordens de Serviço (OS) em tempo real. Toque em "Iniciar" para simular execução e "Concluir" para finalizar.
+        </div>
+      </div>
+      <table id="ordersTable" class="table">
+        <thead>
+          <tr><th>OS</th><th>Cliente</th><th>Veículo</th><th>Status</th><th>Tempo Estimado</th><th class="no-print">Ações</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section id="historico" class="section card" aria-labelledby="historicoTitle">
+      <h2 id="historicoTitle">Histórico de Manutenção</h2>
+      <table id="historyTable" class="table">
+        <thead>
+          <tr><th>ID</th><th>OS</th><th>Data</th><th>Serviço</th><th>Valor</th><th>Peças</th><th>Obs.</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="no-print" style="margin-top:12px">
+        <button id="btnExportPDF" class="btn">Exportar para PDF</button>
+      </div>
+    </section>
+
+    <!-- LEMBRETES -->
+    <section id="lembretes" class="section card" aria-labelledby="lembretesTitle">
+      <h2 id="lembretesTitle">Lembrete Automático de Revisões</h2>
+      <form id="formLembrete" class="grid cols-3">
+        <div><label>Serviço</label><input name="servico" placeholder="Ex.: Troca de óleo 10W40" required></div>
+        <div><label>Quilometragem (km)</label><input name="km" type="number" placeholder="Ex.: 10.000" required></div>
+        <div><label>Tempo (meses)</label><input name="meses" type="number" placeholder="Ex.: 6" required></div>
+        <div style="grid-column:1/-1"><button class="btn">Salvar lembretes</button></div>
+      </form>
+      <small style="color:#a8c7c0">As notificações são simuladas nesta versão e exigem permissão do navegador.</small>
+    </section>
+
+    <!-- OFERTAS -->
+    <section id="ofertas" class="section card" aria-labelledby="ofertasTitle">
+      <h2 id="ofertasTitle">Ofertas & Pacotes</h2>
+      <div class="grid cols-3" id="offersWrap"></div>
+    </section>
+
+    <!-- PAGAMENTOS -->
+    <section id="pagamentos" class="section card" aria-labelledby="pagamentosTitle">
+      <h2 id="pagamentosTitle">Pagamento</h2>
+      <div class="grid cols-2">
+        <div>
+          <h3>Seu carrinho</h3>
+          <div id="cartList" class="grid"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px">
+            <strong>Total:</strong>
+            <strong id="cartTotal">R$ 0,00</strong>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="background:url('./assets/img/payment.png') center/cover no-repeat">
+            <div style="background:rgba(0,0,0,.45); padding:12px; border-radius:12px">
+              <h3>PIX</h3>
+              <div id="pixQR" style="background:#fff; border-radius:12px; display:inline-block; padding:8px"></div>
+              <label style="margin-top:8px">Código PIX (copia e cola)</label>
+              <textarea id="pixCode" readonly></textarea>
+              <button id="btnCopyPix" class="btn">Copiar código PIX</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <h3>Cartão (simulação)</h3>
+            <form id="cardForm" class="grid cols-2">
+              <div style="grid-column:1/-1"><label>Número</label><input name="cardNumber" placeholder="0000 0000 0000 0000" required></div>
+              <div><label>Validade (MM/AA)</label><input name="cardExp" placeholder="12/28" required></div>
+              <div><label>CVC</label><input name="cardCvc" placeholder="123" required></div>
+              <div style="grid-column:1/-1"><button class="btn ok">Pagar</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTA -->
+    <section id="conta" class="section card" aria-labelledby="contaTitle">
+      <h2 id="contaTitle">Minha Conta</h2>
+      <form id="formProfile" class="grid cols-3">
+        <div><label>Nome</label><input name="nome" required placeholder="Seu nome"></div>
+        <div><label>Telefone</label><input name="telefone" required placeholder="(xx) xxxxx-xxxx"></div>
+        <div><label>E-mail</label><input name="email" type="email" placeholder="email@exemplo.com"></div>
+        <div><label>Placa</label><input name="placa" placeholder="ABC1D23"></div>
+        <div><label>Modelo</label><input name="modelo" placeholder="Onix 1.0 2020"></div>
+        <div style="align-self:end"><button class="btn">Salvar</button></div>
+      </form>
+      <div class="card" style="margin-top:12px">
+        <p>Precisa de Wi‑Fi na loja? <a href="#" onclick="alert('Rede: OFICINA_WIFI — Senha: 12345 (fictício)')">Conecte-se</a></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="installBanner" class="install-banner">
+    <div>
+      <strong>Instale o app</strong>
+      <div style="color:#a8c7c0">Use como aplicativo no seu celular (PWA).</div>
+    </div>
+    <button id="btnInstall" class="btn">Instalar</button>
+  </div>
+
+  <footer>
+    <div class="container">
+      © <span id="year"></span> Oficina de Bairro — Slogan: <em>Manutenção inteligente no seu tempo</em>.
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

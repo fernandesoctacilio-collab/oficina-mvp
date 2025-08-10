@@ -1,0 +1,154 @@
+
+:root{
+  --bg:#0f1722;
+  --card:#121b29;
+  --ink:#e7f5f2;
+  --muted:#a8c7c0;
+  --accent:#00d2aa;
+  --accent-2:#14b8a6;
+  --danger:#ef4444;
+  --ok:#22c55e;
+  --warn:#fbbf24;
+  --shadow: 0 10px 25px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height:1.5;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:rgba(15,23,34,.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.container{max-width:1200px;margin:0 auto;padding:0 16px}
+
+nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+}
+
+nav .logo{display:flex; align-items:center; gap:12px}
+nav .logo img{height:36px; width:auto}
+
+nav .links{
+  display:flex; flex-wrap:wrap; gap:10px;
+}
+
+nav .links button{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--ink);
+  padding:10px 14px;
+  border-radius:12px;
+  cursor:pointer;
+}
+nav .links button.active, nav .links button:hover{
+  border-color: var(--accent);
+  color: white;
+}
+
+.hero{
+  background: url('../img/hero.png') center/cover no-repeat;
+  aspect-ratio: 16/9;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.hero .overlay{
+  background: linear-gradient(180deg, rgba(15,23,34,.7), rgba(15,23,34,.2));
+  height:100%;
+  display:flex;
+  align-items:center;
+}
+.hero .content{
+  padding: 30px 0;
+}
+.hero h1{font-size: clamp(28px, 4vw, 48px); margin: 0 0 10px 0;}
+.hero p{max-width:700px; color: var(--muted); margin: 0 0 20px 0}
+.hero .actions{display:flex; flex-wrap:wrap; gap:12px}
+.btn{
+  background: var(--accent);
+  color:#052d27;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow: var(--shadow);
+}
+.btn.secondary{
+  background: transparent;
+  color: var(--ink);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:none;
+}
+.btn.warn{ background: var(--warn); color:#111827 }
+.btn.danger{ background: var(--danger); color:white }
+.btn.ok{ background: var(--ok); color:#052d27 }
+
+main{padding: 20px 0 60px 0}
+.section{
+  display:none;
+}
+.section.active{ display:block }
+.card{
+  background: var(--card);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;
+  padding:16px;
+  box-shadow: var(--shadow);
+}
+
+.grid{ display:grid; gap:16px }
+.grid.cols-2{ grid-template-columns: repeat(auto-fit,minmax(260px,1fr)) }
+.grid.cols-3{ grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
+.grid.cols-4{ grid-template-columns: repeat(auto-fit,minmax(180px,1fr)) }
+
+label{ display:block; margin: 10px 0 6px 0; color:#cfe9e3 }
+input, select, textarea{
+  width:100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border:1px solid rgba(255,255,255,.12);
+  background: #0b1420;
+  color:var(--ink);
+}
+textarea{ min-height: 100px; resize: vertical; }
+
+.table{ width:100%; border-collapse: collapse; }
+.table th,.table td{ border-bottom:1px solid rgba(255,255,255,.08); padding:10px; text-align:left }
+.table th{ color:#9bdccc; font-weight:700 }
+
+.badge{ padding:4px 8px; border-radius:10px; font-size:12px; color:#052d27; font-weight:800 }
+.badge.pending{ background:#fcd34d }
+.badge.running{ background:#60a5fa }
+.badge.waiting{ background:#f87171 }
+.badge.done{ background:#34d399 }
+
+footer{ color: #7fb9ad; border-top:1px solid rgba(255,255,255,.06); padding: 18px 0; }
+
+.install-banner{ display:none; position:fixed; bottom:12px; left:12px; right:12px; background:var(--card); border:1px solid rgba(255,255,255,.12); padding:12px; border-radius:12px; z-index:60 }
+.install-banner.show{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+
+.preview-media{ display:flex; gap:10px; flex-wrap:wrap }
+.preview-media img, .preview-media video{ max-height:120px; border-radius:10px; border:1px solid rgba(255,255,255,.08) }
+
+/* Print styles for PDF export */
+@media print{
+  header, .hero, .install-banner, .no-print{ display:none !important }
+  body{ background:#fff; color:#000 }
+  .card{ border:none; box-shadow:none }
+  a{ color:#000 }
+}
